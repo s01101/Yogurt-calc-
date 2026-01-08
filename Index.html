@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yogurt Nutrition Calculator</title>
+
+<style>
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    margin: 0;
+    padding: 16px;
+    background: #f4f4f4;
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 1.6rem;
+    margin-bottom: 20px;
+  }
+
+  label {
+    display: block;
+    margin-top: 14px;
+    font-weight: 600;
+  }
+
+  input {
+    width: 100%;
+    padding: 12px;
+    margin-top: 6px;
+    font-size: 16px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+  }
+
+  button {
+    width: 100%;
+    margin-top: 24px;
+    padding: 14px;
+    font-size: 18px;
+    border-radius: 10px;
+    border: none;
+    background: #007aff;
+    color: white;
+    font-weight: 600;
+  }
+
+  .results {
+    margin-top: 24px;
+    padding: 16px;
+    border-radius: 12px;
+    background: white;
+  }
+
+  .results p {
+    margin: 8px 0;
+    font-size: 16px;
+  }
+
+  hr {
+    margin: 16px 0;
+  }
+</style>
+</head>
+
+<body>
+
+<h1>Yogurt Nutrition Calculator</h1>
+
+<label>Milk Volume (mL)</label>
+<input id="milkVolume" type="number" inputmode="decimal">
+
+<label>Protein per 100 mL (g)</label>
+<input id="protein100" type="number" step="0.01" inputmode="decimal">
+
+<label>Fat per 100 mL (g)</label>
+<input id="fat100" type="number" step="0.01" inputmode="decimal">
+
+<label>Carbs per 100 mL (g)</label>
+<input id="carbs100" type="number" step="0.01" inputmode="decimal">
+
+<label>Final Yogurt Weight (g)</label>
+<input id="yogurtWeight" type="number" inputmode="decimal">
+
+<label>Whey Removed (g)</label>
+<input id="wheyRemoved" type="number" inputmode="decimal">
+
+<h3 style="margin-top:24px;">Whey Loss Assumptions</h3>
+
+<label>Protein Lost in Whey (%)</label>
+<input id="proteinLoss" type="number" value="5">
+
+<label>Fat Lost in Whey (%)</label>
+<input id="fatLoss" type="number" value="0">
+
+<label>Carbs Lost in Whey (%)</label>
+<input id="carbLoss" type="number" value="90">
+
+<button onclick="calculate()">Calculate</button>
+
+<div class="results" id="results"></div>
+
+<script>
+function calculate() {
+  const milkVolume = Number(document.getElementById("milkVolume").value);
+  const protein100 = Number(document.getElementById("protein100").value);
+  const fat100 = Number(document.getElementById("fat100").value);
+  const carbs100 = Number(document.getElementById("carbs100").value);
+  const yogurtWeight = Number(document.getElementById("yogurtWeight").value);
+
+  const proteinLossPct = Number(document.getElementById("proteinLoss").value) / 100;
+  const fatLossPct = Number(document.getElementById("fatLoss").value) / 100;
+  const carbLossPct = Number(document.getElementById("carbLoss").value) / 100;
+
+  if (!milkVolume || !yogurtWeight) {
+    document.getElementById("results").innerHTML =
+      "<p>Please fill in all required fields.</p>";
+    return;
+  }
+
+  const initialProtein = (milkVolume / 100) * protein100;
+  const initialFat = (milkVolume / 100) * fat100;
+  const initialCarbs = (milkVolume / 100) * carbs100;
+
+  const finalProtein = initialProtein * (1 - proteinLossPct);
+  const finalFat = initialFat * (1 - fatLossPct);
+  const finalCarbs = initialCarbs * (1 - carbLossPct);
+
+  const proteinPer100g = (finalProtein / yogurtWeight) * 100;
+  const fatPer100g = (finalFat / yogurtWeight) * 100;
+  const carbsPer100g = (finalCarbs / yogurtWeight) * 100;
+
+  document.getElementById("results").innerHTML = `
+    <h3>Final Yogurt Nutrition</h3>
+    <p><strong>Total Protein:</strong> ${finalProtein.toFixed(1)} g</p>
+    <p><strong>Total Fat:</strong> ${finalFat.toFixed(1)} g</p>
+    <p><strong>Total Carbs:</strong> ${finalCarbs.toFixed(1)} g</p>
+    <hr>
+    <p><strong>Protein per 100 g:</strong> ${proteinPer100g.toFixed(2)} g</p>
+    <p><strong>Fat per 100 g:</strong> ${fatPer100g.toFixed(2)} g</p>
+    <p><strong>Carbs per 100 g:</strong> ${carbsPer100g.toFixed(2)} g</p>
+  `;
+}
+</script>
+
+</body>
+</html>
